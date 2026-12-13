@@ -3,6 +3,8 @@ package validator
 import (
 	"errors"
 	"os"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -80,5 +82,50 @@ func TestSchemaAndRuleFindings(t *testing.T) {
 	}
 	if s := r.Errors()[0].String(); !strings.HasPrefix(s, "error BR-") && !strings.HasPrefix(s, "fatal BR-") {
 		t.Errorf("issue string %q", s)
+	}
+}
+
+// Mustang runs the CEN rules on BASIC and EN 16931 as well: an unknown
+// document type breaks BR-CL-01 next to the FeRD rule, a wrong total breaks
+// BR-CO-15 and BR-CO-16 once in each rule set. EXTENDED keeps the FeRD rules.
+func TestFacturXRunsTheCENRules(t *testing.T) {
+	v := testValidator(t)
+	rules := func(name, from, to string) []string {
+		t.Helper()
+		data, err := os.ReadFile("testdata/corpus/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		broken := strings.Replace(string(data), from, to, 1)
+		if broken == string(data) {
+			t.Fatalf("%s: %q not found", name, from)
+		}
+		var ids []string
+		for _, i := range v.Validate([]byte(broken)).Errors() {
+			ids = append(ids, i.RuleID)
+		}
+		slices.Sort(ids)
+		return ids
+	}
+	for name, want := range map[string]string{
+		"facturx-basic-invoice-standard.xml":   "BR-CL-01 FX-SCH-A-000492",
+		"facturx-en16931-invoice-standard.xml": "BR-CL-01 FX-SCH-A-000555",
+	} {
+		if got := strings.Join(rules(name, "<ram:TypeCode>380</ram:TypeCode>", "<ram:TypeCode>999</ram:TypeCode>"), " "); got != want {
+			t.Errorf("%s with type code 999: got %s, want %s", name, got, want)
+		}
+	}
+	data, err := os.ReadFile("testdata/corpus/facturx-en16931-invoice-standard.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	total := regexp.MustCompile(`(<ram:GrandTotalAmount>)[^<]*`).ReplaceAllString(string(data), "${1}1.00")
+	var ids []string
+	for _, i := range v.Validate([]byte(total)).Errors() {
+		ids = append(ids, i.RuleID)
+	}
+	slices.Sort(ids)
+	if got := strings.Join(ids, " "); got != "BR-CO-15 BR-CO-15 BR-CO-16 BR-CO-16" {
+		t.Errorf("wrong total: got %s", got)
 	}
 }

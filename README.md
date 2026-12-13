@@ -18,9 +18,10 @@ Prüft E-Rechnungen nach **XRechnung 3.0** (CII und UBL) und **ZUGFeRD / Factur-
 Eine Go-Library, ein Kommandozeilenwerkzeug und Testhelfer für eigene Rechnungsgeneratoren.
 
 Geprüft wird mit den **offiziellen** XSD-Schemas und Schematron-Regeln: der
-KoSIT-Konfiguration für XRechnung und dem FeRD-Paket für Factur-X. Sie sind im
-Modul eingebettet und per SHA-256 festgeschrieben. Die Schweregrade folgen der
-KoSIT-Szenariokonfiguration. Ein wöchentlicher Abgleich mit den jeweils neuesten
+KoSIT-Konfiguration für XRechnung und dem FeRD-Paket für Factur-X. Factur-X
+BASIC und EN 16931 laufen wie bei Mustang zusätzlich durch die CEN-Regeln der
+EN 16931 (CII). Alle Regeln sind im Modul eingebettet und per SHA-256
+festgeschrieben. Die Schweregrade folgen der KoSIT-Szenariokonfiguration. Ein wöchentlicher Abgleich mit den jeweils neuesten
 Releases des KoSIT-Validators und von Mustang zeigt: gleiches Ergebnis, gleiche
 Regel-IDs, gleiche Schweregrade.
 

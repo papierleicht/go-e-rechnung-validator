@@ -188,6 +188,12 @@ func (r *ruleSet) compile(root string, doc document) error {
 		root = filepath.Join(root, f.ID)
 		schema = "Factur-X_1.09.2_" + level + ".xsd"
 		sheets = []string{"_XSLT_" + level + "/FACTUR-X_" + level + ".xslt"}
+		// Like Mustang (since 2.27.0), BASIC and EN 16931 also run the CEN
+		// rules: the FeRD Schematron repeats most of them, but not all code
+		// list checks such as BR-CL-01.
+		if level == "BASIC" || level == "EN16931" {
+			sheets = append(sheets, "../xrechnung/resources/cii/16b/xsl/EN16931-CII-validation.xsl")
+		}
 	} else {
 		scenario := "EN16931 XRechnung (CII)"
 		if f.Syntax == "ubl" {
