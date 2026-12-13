@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-07",
+  "checked": "2026-12-13",
   "parity": true,
   "bundle": {
     "XRechnung": "3.0.2",
@@ -36,7 +36,7 @@
     {
       "id": "mustang",
       "name": "Mustang",
-      "version": "2.26.0",
+      "version": "2.27.0",
       "details": "ZUGFeRD / Factur-X, PDF/A-3 per veraPDF",
       "checks": [
         {
