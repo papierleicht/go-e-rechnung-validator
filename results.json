@@ -1,9 +1,9 @@
 {
-  "checked": "2026-12-14",
+  "checked": "2026-12-16",
   "parity": true,
   "bundle": {
     "XRechnung": "3.0.2",
-    "Factur-X": "1.09.2"
+    "Factur-X": "1.10.0"
   },
   "references": [
     {
@@ -56,6 +56,12 @@
           "unit": "documents",
           "total": 6,
           "matching": 6
+        },
+        {
+          "label": "Regel-IDs gleich Mustang (ZUGFeRD 2.6.0)",
+          "unit": "files",
+          "total": 3,
+          "matching": 3
         }
       ],
       "deviations": []
