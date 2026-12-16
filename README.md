@@ -135,6 +135,7 @@ Mustang (verifiziert per SHA-256) und vergleicht:
 | KoSIT-Konfiguration | `scenarios.xml` und Schematron-Dateien | byte-gleich mit dem neuesten Release, sonst schlägt der Abgleich als Drift fehl |
 | Mustang (ZUGFeRD / Factur-X) | Factur-X-Korpus in allen drei Profilen und absichtlich beschädigte Kopien | gleiches Ergebnis, gleiche Regel-IDs |
 | Mustang mit veraPDF | Factur-X-PDFs | Mustang hält PDF/A-3 und eingebettete XML für gültig, diese Library nimmt das PDF an |
+| Mustang-Regelsatz | Factur-X-Stylesheets der drei Profile | dieselben Regel-IDs wie der neueste ZUGFeRD-Regelsatz in Mustang, sonst schlägt der Abgleich als Drift fehl |
 
 Die Ergebnisse, die Grafiken oben und die Badges liegen im Branch
 [`parity`](https://github.com/papierleicht/go-e-rechnung-validator/tree/parity)
