@@ -9,7 +9,8 @@ Mustang (ZUGFeRD / Factur-X): downloads the newest ZUGFeRD/mustangproject CLI an
   4. corpus:   testdata/corpus/facturx-*.xml get the same verdict and rule IDs,
   5. broken:   deliberately broken copies are rejected by both for the same rule IDs,
   6. PDF:      testdata/corpus/facturx-*.pdf are valid for Mustang (PDF/A-3 via veraPDF and the
-               embedded XML) and accepted by this library.
+               embedded XML) and accepted by this library,
+  7. rules:    the bundled Factur-X stylesheets know the same rule IDs as Mustang's newest ZF_* set.
 
 Writes parity/results.json, from which `go run ./internal/paritysvg` draws the README graphics.
 Requires Java 21+, Go and network access (GitHub API). Python stdlib only.
@@ -260,9 +261,39 @@ def blocking_rules(result):
     return sorted(i["ruleId"] for i in result["issues"] if i["stage"] == "rules" and i["severity"] in ("error", "fatal"))
 
 
+# Rule IDs in the Factur-X stylesheets; the bundled rules must know the same IDs as Mustang's newest set.
+SHEET_RULE_ID = re.compile(r"BR-[A-Z]+-?[0-9]+|BR-[0-9]+|FX-SCH-[A-Z]-[0-9]+|CII-[A-Z]+-[0-9]+|BR-FXEXT-[A-Z0-9-]+")
+LEVELS = ("BASIC", "EN16931", "EXTENDED")
+
+
+def mustang_rules(jar):
+    """Compare the rule IDs of the bundled Factur-X stylesheets with the newest ZF_* set in Mustang."""
+    with zipfile.ZipFile(jar) as archive:
+        sets = {}
+        for name in archive.namelist():
+            m = re.fullmatch(r"xslt/ZF_(\d+)/FACTUR-X_(\w+)\.xslt", name)
+            if m and m.group(2) in LEVELS:
+                sets.setdefault(int(m.group(1)), {})[m.group(2)] = name
+        if not sets:
+            return "?", [f"{jar.name}: no xslt/ZF_*/FACTUR-X_*.xslt found"]
+        version = max(sets)
+        drift = []
+        for level in LEVELS:
+            bundled = root / "rules" / f"facturx-{level.lower()}" / f"_XSLT_{level}" / f"FACTUR-X_{level}.xslt"
+            if level not in sets[version]:
+                drift.append(f"{bundled.name}: missing in Mustang ZF_{version}")
+                continue
+            ours = set(SHEET_RULE_ID.findall(bundled.read_text()))
+            theirs = set(SHEET_RULE_ID.findall(archive.read(sets[version][level]).decode()))
+            if ours != theirs:
+                drift.append(f"{bundled.name}: only bundled {sorted(ours - theirs)[:5]}, only Mustang ZF_{version} {sorted(theirs - ours)[:5]}")
+    return ".".join(str(version)), drift
+
+
 def mustang(java, cli, work, cache, offline):
     tag, jar = fetch("ZUGFeRD/mustangproject", lambda n: n.startswith("Mustang-CLI") and n.endswith(".jar"), cache, offline)
     print(f"Mustang {tag}")
+    zf, rule_drift = mustang_rules(jar)
     xmls = sorted(corpus.glob("facturx-*.xml"))
     pdfs = sorted(corpus.glob("facturx-*.pdf"))
     if not xmls or not pdfs:
@@ -310,8 +341,9 @@ def mustang(java, cli, work, cache, offline):
             check("Factur-X-Korpus (BASIC, EN 16931, EXTENDED)", len(xmls), xml_failures),
             check("Absichtlich fehlerhafte XML", len(broken), broken_failures),
             check("PDF/A-3 mit eingebetteter XML", len(pdfs), pdf_failures),
+            check(f"Regel-IDs gleich Mustang (ZUGFeRD {zf})", len(LEVELS), rule_drift, "files"),
         ],
-        "deviations": xml_failures + broken_failures + pdf_failures,
+        "deviations": xml_failures + broken_failures + pdf_failures + rule_drift,
     }
 
 

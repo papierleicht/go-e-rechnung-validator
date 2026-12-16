@@ -9,7 +9,7 @@ import (
 func sample(matching int) results {
 	return results{
 		Checked: "2026-11-15",
-		Bundle:  map[string]string{"XRechnung": "3.0.2", "Factur-X": "1.09.2"},
+		Bundle:  map[string]string{"XRechnung": "3.0.2", "Factur-X": "1.10.0"},
 		References: []reference{
 			{ID: "kosit", Name: "KoSIT-Validator", Version: "1.6.3", Details: "Konfiguration & Testsuite",
 				Checks: []check{{Label: "Testsuite", Unit: "documents", Total: 78, Matching: matching}, {Label: "Regeln", Unit: "files", Total: 5, Matching: 5}}},
