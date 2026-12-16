@@ -31,13 +31,17 @@ type RuleBundle struct {
 	Files              int
 }
 
+// facturXVersion is the Factur-X release of the FeRD package in rules/facturx-*;
+// the schema files carry it in their names.
+const facturXVersion = "1.10.0"
+
 // Rules returns the versions and hash of the embedded rule bundle.
 func Rules() RuleBundle {
 	sum := sha256.Sum256(manifestJSON)
 	return RuleBundle{
 		XRechnung:          "3.0.2",
 		KoSITConfiguration: "2026-08-31",
-		FacturX:            "1.10.0",
+		FacturX:            facturXVersion,
 		ZUGFeRD:            "2.6.0",
 		SHA256:             hex.EncodeToString(sum[:]),
 		Files:              len(manifest()),
