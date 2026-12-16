@@ -37,8 +37,8 @@ func Rules() RuleBundle {
 	return RuleBundle{
 		XRechnung:          "3.0.2",
 		KoSITConfiguration: "2026-08-31",
-		FacturX:            "1.09.2",
-		ZUGFeRD:            "2.5.2",
+		FacturX:            "1.10.0",
+		ZUGFeRD:            "2.6.0",
 		SHA256:             hex.EncodeToString(sum[:]),
 		Files:              len(manifest()),
 	}

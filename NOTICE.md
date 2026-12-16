@@ -23,11 +23,13 @@ Speicher das Muster `match="root()"` zu `match="/"`.
 ## Factur-X/ZUGFeRD-Prüfmaterial (`rules/facturx-*`)
 
 Schemas, kompilierte Regel-Stylesheets und Codelisten der Profile BASIC, EN 16931
-und EXTENDED aus dem deutschen Informationspaket ZUGFeRD 2.5.2 / Factur-X 1.09.2
-von [FeRD](https://www.ferd-net.de/downloads/veroeffentlichungen) (4. August 2026),
-unverändert. Doppelte Codelisten im Profilordner sind weggelassen; die Stylesheets
-laden ihre eigenen Kopien. FeRD nennt Apache-2.0 als Lizenz der technischen
-Artefakte (`licenses/Apache-2.0.txt`). Die Spezifikation selbst ist nicht enthalten.
+und EXTENDED nach ZUGFeRD 2.6.0 / Factur-X 1.10.0 (FeRD und FNFE-MPE, Informationspaket
+vom 2. Dezember 2026, gültig ab 4. Januar 2027), unverändert übernommen aus
+[Mustang](https://github.com/ZUGFeRD/mustangproject) core-2.27.0 (Ordner
+`schema/ZF_260` und `xslt/ZF_260`). Doppelte Codelisten im Profilordner sind
+weggelassen; die Stylesheets laden ihre eigenen Kopien. FeRD nennt Apache-2.0 als
+Lizenz der technischen Artefakte, Mustang steht ebenfalls unter Apache-2.0
+(`licenses/Apache-2.0.txt`). Die Spezifikation selbst ist nicht enthalten.
 
 Die Hashes aller Regeldateien stehen in `rules.sha256.json`.
 
